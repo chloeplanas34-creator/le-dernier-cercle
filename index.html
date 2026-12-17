@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Le Dernier Cercle</title>
+<style>
+  :root{
+    --bg:#070617; --bg2:#0d0b2b; --ink:#f4f1ff; --muted:#9a93c7;
+    --gold:#ffcf4d; --gold2:#ff9d2e; --cyan:#45e0ff; --red:#ff4d6d; --green:#36e6a0;
+    --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.12);
+    --a:#6c5cff; --b:#ff6ad5; --c:#45e0ff; --d:#ffcf4d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Trebuchet MS",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);background:radial-gradient(1200px 800px at 50% -10%,#1b1750 0%,var(--bg2) 42%,var(--bg) 100%);
+    background-attachment:fixed;min-height:100%;overflow-x:hidden;
+  }
+  .rings{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.5}
+  .rings i{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);border-radius:50%;
+    border:1px solid rgba(108,92,255,.25);animation:pulse 7s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:.6}}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:22px 18px 90px}
+  h1,h2,h3{margin:0;font-weight:800;letter-spacing:.5px}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:18px 0 10px}
+  .brand .kicker{font-size:12px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;font-weight:700}
+  .brand h1{font-size:clamp(34px,8vw,68px);line-height:.95;
+    background:linear-gradient(180deg,#fff,#c7bdff 55%,#8b7bff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 30px rgba(108,92,255,.45))}
+  .brand .sub{color:var(--muted);font-size:14px;max-width:560px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(6px);
+    box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .btn{appearance:none;border:0;cursor:pointer;font-weight:800;font-size:17px;border-radius:16px;padding:16px 20px;
+    color:#140f33;background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 10px 24px rgba(255,157,46,.3);
+    transition:transform .1s ease,filter .2s;width:100%}
+  .btn:active{transform:translateY(2px)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:rgba(255,255,255,.06)}
+  .btn:disabled{filter:grayscale(.6) brightness(.7);cursor:not-allowed}
+  input{width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);
+    color:var(--ink);font-size:18px;outline:none;font-family:inherit}
+  input:focus{border-color:var(--a)}
+  label{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:0 0 7px 2px}
+  .row{display:flex;gap:12px}.row>*{flex:1}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .muted{color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+  .av{border-radius:50%;display:grid;place-items:center;color:#140f33;font-weight:900}
+  .players{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:9px 14px;font-weight:700;animation:pop .35s ease}
+  .chip .av{width:26px;height:26px;font-size:13px}
+  .chip.dead{opacity:.4;filter:grayscale(.7)}
+  .chip.dead .nm{text-decoration:line-through}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .qtext{font-size:clamp(22px,4.4vw,38px);font-weight:800;line-height:1.22;text-align:center;margin:10px 4px 20px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.opts{grid-template-columns:1fr}}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;border:2px solid var(--line);background:var(--card);
+    border-radius:18px;padding:18px;font-size:18px;font-weight:700;cursor:pointer;transition:.12s;color:var(--ink);width:100%}
+  .opt:active{transform:translateY(2px)}
+  .opt .key{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#140f33}
+  .opt[data-k="0"] .key{background:var(--a);color:#fff}
+  .opt[data-k="1"] .key{background:var(--b);color:#fff}
+  .opt[data-k="2"] .key{background:var(--c)}
+  .opt[data-k="3"] .key{background:var(--d)}
+  .opt.correct{border-color:var(--green);background:rgba(54,230,160,.15)}
+  .opt.wrong{border-color:var(--red);background:rgba(255,77,109,.15)}
+  .opt:disabled{cursor:default}
+  .timer{position:relative;width:86px;height:86px}
+  .timer svg{transform:rotate(-90deg)}
+  .timer .t{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900}
+  .circles{display:flex;gap:8px;align-items:center}
+  .circles i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:block}
+  .circles i.done{background:var(--muted);border-color:var(--muted)}
+  .circles i.now{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+  .flash{text-align:center;padding:26px 10px}
+  .flash .big{font-size:clamp(40px,11vw,96px);font-weight:900;line-height:1}
+  .flash .big.red{color:var(--red);text-shadow:0 0 40px rgba(255,77,109,.5)}
+  .flash .big.green{color:var(--green);text-shadow:0 0 40px rgba(54,230,160,.5)}
+  .elim-list{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+  .lb{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .lb .r{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+  .lb .r .rk{width:26px;text-align:center;font-weight:900;color:var(--muted)}
+  .lb .r .nm{flex:1;font-weight:800}
+  .lb .r .sc{font-weight:900;color:var(--gold)}
+  .lb .r .er{font-size:12px;color:var(--red)}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:26px 0}
+  .pod{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pod .col{width:84px;border-radius:14px 14px 0 0;display:grid;place-items:end center;padding:10px;font-weight:900;font-size:28px;color:#140f33}
+  .pod .nm2{font-weight:800;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crown{font-size:44px;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#140f33;border:1px solid var(--line);
+    padding:12px 18px;border-radius:14px;z-index:50;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .grow{animation:grow .5s ease}
+  @keyframes grow{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .nmrow{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .nmrow .x{flex:0 0 46px;height:50px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--red);font-size:22px;font-weight:900;cursor:pointer}
+  .big-av{width:96px;height:96px;font-size:40px;margin:0 auto}
+  .small{font-size:13px}
+</style>
+</head>
+<body>
+<div class="rings" id="rings"></div>
+<div class="wrap" id="app"></div>
+<script>
+/* ============================================================
+   LE DERNIER CERCLE — un seul écran, chacun son tour
+   (pass-and-play, 100% hors-ligne)
+   ============================================================ */
+(function(){const r=document.getElementById('rings');for(let i=1;i<=7;i++){const el=document.createElement('i');const s=120*i;el.style.width=s+'px';el.style.height=s+'px';el.style.animationDelay=(i*.3)+'s';r.appendChild(el);}})();
+
+/* ---------- Banque de questions (logique, 4 propositions) ----------
+   d = difficulté 1..5 ; a = index de la bonne réponse */
+const QUESTIONS = [
+ {d:1,q:"Quel nombre complète la suite : 2, 4, 6, 8, … ?",o:["9","10","11","12"],a:1},
+ {d:1,q:"Quel est l'intrus ?",o:["Chien","Chat","Voiture","Cheval"],a:2},
+ {d:1,q:"Combien de côtés possède un carré ?",o:["3","4","5","6"],a:1},
+ {d:1,q:"Suite : 1, 2, 3, 4, … ?",o:["4","5","6","7"],a:1},
+ {d:1,q:"Quel est le contraire de « grand » ?",o:["Haut","Petit","Large","Long"],a:1},
+ {d:1,q:"Suite de lettres : A, B, C, D, … ?",o:["F","E","G","H"],a:1},
+ {d:1,q:"Combien font 7 + 5 ?",o:["11","12","13","10"],a:1},
+ {d:1,q:"Quel est l'intrus ?",o:["Lundi","Mardi","Janvier","Jeudi"],a:2},
+ {d:1,q:"Suite : 10, 20, 30, 40, … ?",o:["45","50","60","55"],a:1},
+ {d:1,q:"Combien de pattes a une araignée ?",o:["6","8","10","4"],a:1},
+ {d:2,q:"Suite : 2, 4, 8, 16, … ?",o:["24","32","30","20"],a:1},
+ {d:2,q:"Suite des carrés : 1, 4, 9, 16, … ?",o:["20","25","24","36"],a:1},
+ {d:2,q:"Quel nombre n'est PAS premier ?",o:["5","7","9","11"],a:2},
+ {d:2,q:"Suite de Fibonacci : 1, 1, 2, 3, 5, … ?",o:["7","8","6","9"],a:1},
+ {d:2,q:"Un berger a 17 moutons. Tous sauf 9 s'enfuient. Combien en reste-t-il ?",o:["8","9","17","0"],a:1},
+ {d:2,q:"Suite : 21, 18, 15, 12, … ?",o:["10","9","11","8"],a:1},
+ {d:2,q:"Combien de minutes dans 2 heures et demie ?",o:["120","150","140","160"],a:1},
+ {d:2,q:"Pierre est plus grand que Paul, qui est plus grand que Jacques. Qui est le plus petit ?",o:["Pierre","Paul","Jacques","Égaux"],a:2},
+ {d:2,q:"Combien font 6 × 7 ?",o:["42","48","36","49"],a:0},
+ {d:2,q:"Suite : 5, 10, 20, 40, … ?",o:["60","80","50","100"],a:1},
+ {d:3,q:"Suite : 3, 6, 11, 18, 27, … ?",o:["36","38","40","35"],a:1},
+ {d:3,q:"Suite : 2, 6, 12, 20, 30, … ?",o:["42","40","36","44"],a:0},
+ {d:3,q:"Dans une course, tu dépasses le 2ᵉ. Tu es désormais… ?",o:["1er","2ᵉ","3ᵉ","dernier"],a:1},
+ {d:3,q:"Suite : 1, 2, 4, 7, 11, 16, … ?",o:["20","22","21","23"],a:1},
+ {d:3,q:"Combien de fois peut-on soustraire 5 de 25 ?",o:["5 fois","1 fois","25 fois","4 fois"],a:1},
+ {d:3,q:"Suite : 4, 9, 16, 25, … ?",o:["30","36","49","35"],a:1},
+ {d:3,q:"Si 3 poules pondent 3 œufs en 3 jours, combien 1 poule pond-elle en 9 jours ?",o:["1","3","9","6"],a:1},
+ {d:3,q:"Quels mois ont au moins 28 jours ?",o:["Février seul","Les 2 de 31","Tous","Aucun"],a:2},
+ {d:3,q:"Combien de fois le chiffre 9 apparaît-il de 1 à 50 ?",o:["4","5","6","10"],a:1},
+ {d:3,q:"Suite : 2, 3, 5, 8, 12, 17, … ?",o:["22","23","24","21"],a:1},
+ {d:4,q:"Suite : 1, 2, 6, 24, 120, … ?",o:["600","720","480","240"],a:1},
+ {d:4,q:"Nombres premiers : 2, 3, 5, 7, 11, 13, … ?",o:["15","17","19","14"],a:1},
+ {d:4,q:"Suite des cubes : 1, 8, 27, 64, … ?",o:["100","125","81","216"],a:1},
+ {d:4,q:"J'ai autant de frères que de sœurs ; ma sœur a 2 fois moins de sœurs que de frères. Combien d'enfants ?",o:["6","7","8","5"],a:1},
+ {d:4,q:"Suite : 7, 14, 28, 56, … ?",o:["84","112","70","98"],a:1},
+ {d:4,q:"Un escargot monte un puits de 10 m : +3 m le jour, −2 m la nuit. En combien de jours sort-il ?",o:["10","8","5","7"],a:1},
+ {d:4,q:"Suite : 3, 5, 9, 17, 33, … ?",o:["49","65","64","66"],a:1},
+ {d:4,q:"Combien de chiffres « 1 » entre 1 et 20 ?",o:["11","12","13","10"],a:1},
+ {d:4,q:"Suite : 1, 3, 7, 15, 31, … ?",o:["47","63","62","61"],a:1},
+ {d:5,q:"Suite « look-and-say » : 1, 11, 21, 1211, 111221, … ?",o:["311221","312211","13112221","123321"],a:1},
+ {d:5,q:"Suite : 2, 12, 36, 80, 150, … ? (n³ + n²)",o:["252","210","200","240"],a:0},
+ {d:5,q:"Suite : 1, 4, 27, 256, … ? (nⁿ)",o:["3125","625","1024","729"],a:0},
+ {d:5,q:"En 12 h, combien de fois l'aiguille des minutes rattrape-t-elle celle des heures ?",o:["12","11","24","13"],a:1},
+ {d:5,q:"Suite : 1, 3, 6, 10, 15, 21, … ?",o:["27","28","26","30"],a:1},
+ {d:5,q:"Suite : 4, 7, 12, 19, 28, … ?",o:["37","39","38","40"],a:1},
+ {d:5,q:"Combien de carrés (toutes tailles) sur un damier 2×2 ?",o:["4","5","8","9"],a:1},
+ {d:5,q:"Suite : 1, 1, 2, 3, 5, 8, 13, … ?",o:["20","21","18","19"],a:1},
+];
+
+/* ---------- Réglages ---------- */
+const QPC = 4;              // questions par cercle (manche)
+const KEYS=['A','B','C','D'];
+
+/* ---------- Utilitaires ---------- */
+const $ = s=>document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const avatarColor = str => { let h=0; for(const c of (str||'?')) h=(h*31+c.charCodeAt(0))%360; return `hsl(${h} 70% 60%)`; };
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+function initiale(n){ return (n&&n[0]?n[0].toUpperCase():'?'); }
+
+function nbCercles(p){ if(p<=4)return 2; if(p<=8)return 3; if(p<=15)return 4; return 5; }
+function planSurvivants(P,C){
+  const arr=[]; let prev=P;
+  for(let c=1;c<=C;c++){
+    let s=Math.round(Math.pow(P,(C-c)/C));
+    s=Math.min(s,prev-1); s=Math.max(s,1);
+    if(c<C) s=Math.min(Math.max(s,2),prev-1>=2?prev-1:1);
+    arr.push(s); prev=s;
+  }
+  arr[C-1]=1; return arr;
+}
+function diffCercle(c,C){ if(C<=1)return 3; return Math.min(5,Math.max(1,Math.round(1+(c-1)*4/(C-1)))); }
+const dureeQuestion = diff => Math.max(13, 30 - diff*3);
+
+/* ---------- Anneau de minuteur ---------- */
+let ringInt=null, timeoutHandle=null;
+function startRing(el,duration,onEnd){
+  if(!el)return;
+  const R=37,C2=2*Math.PI*R, start=Date.now(), dl=start+duration*1000;
+  el.innerHTML=`<svg width="86" height="86"><circle cx="43" cy="43" r="${R}" stroke="rgba(255,255,255,.12)" stroke-width="7" fill="none"/>
+    <circle id="rc" cx="43" cy="43" r="${R}" stroke="url(#g)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${C2}"/>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf4d"/><stop offset="1" stop-color="#ff4d6d"/></linearGradient></defs></svg><div class="t" id="rt"></div>`;
+  const rc=el.querySelector('#rc'), rt=el.querySelector('#rt');
+  if(ringInt)clearInterval(ringInt);
+  function tick(){
+    const left=Math.max(0,dl-Date.now());
+    rc.style.strokeDashoffset=C2*(1-Math.max(0,Math.min(1,left/(duration*1000))));
+    rt.textContent=Math.ceil(left/1000);
+    if(left<=0){clearInterval(ringInt);}
+  }
+  tick(); ringInt=setInterval(tick,100);
+  if(timeoutHandle)clearTimeout(timeoutHandle);
+  if(onEnd) timeoutHandle=setTimeout(onEnd,duration*1000+120);
+}
+function stopTimers(){ if(ringInt)clearInterval(ringInt); if(timeoutHandle)clearTimeout(timeoutHandle); ringInt=null; timeoutHandle=null; }
+
+/* ---------- Classement (HTML) ---------- */
+function leaderboardHTML(players){
+  const list=[...players].sort((a,b)=> (b.circleReached-a.circleReached)||(b.points-a.points)||(a.errors-b.errors)||(a.totalTime-b.totalTime));
+  let h='<div class="lb">';
+  list.forEach((r,i)=>{
+    h+=`<div class="r"><div class="rk">${i+1}</div>
+      <div class="av" style="width:24px;height:24px;font-size:12px;background:${avatarColor(r.name)}">${esc(initiale(r.name))}</div>
+      <div class="nm">${esc(r.name)} ${r.alive?'':'<span class="er">· sorti au cercle '+r.eliminatedAt+'</span>'}</div>
+      <div class="sc">${r.points} pts</div></div>`;
+  });
+  return h+'</div>';
+}
+
+/* ============================================================
+   ÉTAT DU JEU
+   ============================================================ */
+let G=null;
+let setupNames=['',''];
+
+/* ---------- Accueil ---------- */
+function home(){
+  stopTimers(); G=null;
+  app.innerHTML=`
+  <div class="brand">
+    <div class="kicker">Jeu de logique</div>
+    <h1>Le Dernier<br>Cercle</h1>
+    <div class="sub">Des questions de logique à 4 propositions. Chacun répond à son tour sur le même écran. À chaque manche, le cercle se resserre : ceux qui ont fait le plus d'erreurs sont éliminés… jusqu'au dernier survivant.</div>
+  </div>
+  <div class="card center" style="gap:14px;max-width:460px;margin:0 auto">
+    <button class="btn" id="play">▶ Nouvelle partie</button>
+    <div class="small muted">Idéal autour d'une table : on se passe le téléphone (ou on joue sur la télé/l'ordi) à tour de rôle.</div>
+  </div>`;
+  $('#play').onclick=setup;
+}
+
+/* ---------- Réglage des joueurs ---------- */
+function setup(){
+  stopTimers();
+  if(setupNames.length<2) setupNames=['',''];
+  app.innerHTML=`
+  <div class="brand" style="margin:10px 0 6px"><div class="kicker">Les joueurs</div><h1 style="font-size:clamp(28px,7vw,52px)">Qui joue ?</h1></div>
+  <div class="card" style="max-width:480px;margin:0 auto">
+    <label>Prénoms des joueurs (2 minimum)</label>
+    <div id="names"></div>
+    <button class="btn ghost" id="add" style="margin-top:4px">＋ Ajouter un joueur</button>
+    <div class="center" style="margin:16px 0 4px"><div class="pill" id="cinfo"></div></div>
+    <div style="height:10px"></div>
+    <button class="btn" id="start">🚀 Lancer la partie</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="back">← Retour</button>
+  </div>`;
+  renderNames();
+  $('#add').onclick=()=>{ if(setupNames.length<24){setupNames.push('');renderNames();$('#names').lastElementChild.querySelector('input').focus();} else toast('24 joueurs maximum'); };
+  $('#back').onclick=home;
+  $('#start').onclick=()=>{
+    const names=setupNames.map(s=>s.trim()).filter(Boolean);
+    if(names.length<2){toast('Il faut au moins 2 joueurs');return;}
+    startGame(names);
+  };
+}
+function renderNames(){
+  const box=$('#names'); box.innerHTML='';
+  setupNames.forEach((n,i)=>{
+    const row=document.createElement('div'); row.className='nmrow';
+    const inp=document.createElement('input'); inp.type='text'; inp.maxLength=14; inp.placeholder='Joueur '+(i+1); inp.value=n;
+    inp.oninput=e=>{ setupNames[i]=e.target.value; updateCInfo(); };
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(i===setupNames.length-1&&setupNames.length<24){setupNames.push('');renderNames();$('#names').lastElementChild.querySelector('input').focus();} } };
+    row.appendChild(inp);
+    if(setupNames.length>2){ const x=document.createElement('button'); x.className='x'; x.textContent='×'; x.title='Retirer';
+      x.onclick=()=>{ setupNames.splice(i,1); renderNames(); updateCInfo(); }; row.appendChild(x); }
+    box.appendChild(row);
+  });
+  updateCInfo();
+}
+function updateCInfo(){
+  const p=setupNames.map(s=>s.trim()).filter(Boolean).length;
+  const el=$('#cinfo'); if(!el)return;
+  if(p<2){ el.textContent=`${p} joueur${p>1?'s':''} — il en faut au moins 2`; }
+  else { el.textContent=`${p} joueurs · ${nbCercles(p)} cercles · difficulté croissante`; }
+}
+
+/* ---------- Démarrage ---------- */
+let usedQ=new Set();
+function startGame(names){
+  usedQ=new Set();
+  const P=names.length, C=nbCercles(P);
+  G={
+    players:names.map(n=>({name:n,alive:true,correct:0,errors:0,totalTime:0,points:0,circleReached:0,eliminatedAt:null})),
+    totalCircles:C, schedule:planSurvivants(P,C),
+    diffByCircle:Array.from({length:C},(_,i)=>diffCercle(i+1,C)),
+    circle:0, manche:[], qIndex:0, qNum:0,
+    turnOrder:[], turnIndex:0, answers:{}, correct:null, duration:0, qStart:0,
+    eliminatedThisCircle:[], phase:'circleIntro'
+  };
+  G.circle=1;
+  showCircleIntro();
+}
+function aliveIdx(){ return G.players.map((p,i)=>i).filter(i=>G.players[i].alive); }
+
+/* ---------- Intro de cercle ---------- */
+function showCircleIntro(){
+  stopTimers();
+  const c=G.circle, diff=G.diffByCircle[c-1], alive=aliveIdx().length;
+  app.innerHTML=`<div class="flash grow">
+    ${circlesBar()}
+    <div style="height:16px"></div>
+    <div class="kicker" style="color:var(--gold)">Cercle ${c} sur ${G.totalCircles}</div>
+    <div class="big" style="font-size:clamp(40px,10vw,90px)">NIVEAU ${diff}</div>
+    <div class="muted" style="margin-top:10px">${alive} joueur${alive>1?'s':''} en lice · ${QPC} questions · ${c===G.totalCircles?'dernier cercle : un seul ressortira 👑':'les moins bons seront éliminés'}</div>
+    <div style="height:22px"></div>
+    <button class="btn" id="go" style="max-width:320px;margin:0 auto">Commencer le cercle ${c}</button>
+  </div>`;
+  $('#go').onclick=()=>beginCircle(c);
+}
+function circlesBar(){
+  let h='<div class="circles" style="justify-content:center">';
+  for(let c=1;c<=G.totalCircles;c++){ h+=`<i class="${c<G.circle?'done':c===G.circle?'now':''}"></i>`; }
+  return h+'</div>';
+}
+
+/* ---------- Déroulé d'un cercle ---------- */
+function pickQuestions(diff,n){
+  const out=[]; const tryDiffs=[diff,diff-1,diff+1,diff-2,diff+2,diff+3,diff-3];
+  for(const dd of tryDiffs){
+    if(out.length>=n)break;
+    const pool=QUESTIONS.map((q,i)=>({q,i})).filter(x=>x.q.d===dd&&!usedQ.has(x.i));
+    for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]];}
+    for(const x of pool){ if(out.length>=n)break; usedQ.add(x.i); out.push(x.q); }
+  }
+  return out;
+}
+function beginCircle(c){
+  G.circle=c; G.qIndex=0; G.eliminatedThisCircle=[];
+  G.manche=pickQuestions(G.diffByCircle[c-1],QPC);
+  aliveIdx().forEach(i=>G.players[i].circleReached=c);
+  startQuestion();
+}
+function startQuestion(){
+  const q=G.manche[G.qIndex];
+  G.qNum=G.qIndex+1; G.correct=q.a;
+  G.duration=dureeQuestion(G.diffByCircle[G.circle-1]);
+  G.turnOrder=aliveIdx(); G.turnIndex=0; G.answers={};
+  showPass();
+}
+
+/* Écran « passe l'appareil » */
+function showPass(){
+  stopTimers();
+  const pidx=G.turnOrder[G.turnIndex]; const p=G.players[pidx];
+  app.innerHTML=`<div class="flash grow">
+    <div class="qhead" style="justify-content:center"><span class="pill">Cercle ${G.circle}/${G.totalCircles} · niveau ${G.diffByCircle[G.circle-1]}</span>
+      <span class="pill">Question ${G.qNum}/${QPC}</span>
+      <span class="pill">Joueur ${G.turnIndex+1}/${G.turnOrder.length}</span></div>
+    <div style="height:18px"></div>
+    <div class="av big-av" style="background:${avatarColor(p.name)}">${esc(initiale(p.name))}</div>
+    <h2 style="margin:16px 0 4px;font-size:clamp(26px,7vw,46px)">À toi, ${esc(p.name)} !</h2>
+    <div class="muted">Prends l'appareil. Les autres, pas de triche 🙈</div>
+    <div style="height:22px"></div>
+    <button class="btn" id="ready" style="max-width:300px;margin:0 auto">Je suis prêt·e</button>
+  </div>`;
+  $('#ready').onclick=showQuestion;
+}
+
+/* Écran question (joueur courant) */
+function showQuestion(){
+  const q=G.manche[G.qIndex]; const pidx=G.turnOrder[G.turnIndex]; const p=G.players[pidx];
+  G.qStart=Date.now();
+  app.innerHTML=`
+    <div class="qhead">
+      <span class="pill"><span class="av" style="width:22px;height:22px;font-size:11px;background:${avatarColor(p.name)}">${esc(initiale(p.name))}</span> ${esc(p.name)}</span>
+      <span class="pill">Question ${G.qNum}/${QPC}</span>
+      <span class="pill">Niveau ${G.diffByCircle[G.circle-1]}</span>
+    </div>
+    <div class="center"><div class="timer" id="tm"></div></div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div class="opts" id="opts"></div>`;
+  const opts=$('#opts');
+  q.o.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='opt'; b.dataset.k=i;
+    b.innerHTML=`<span class="key">${KEYS[i]}</span><span>${esc(o)}</span>`;
+    b.onclick=()=>submitAnswer(i);
+    opts.appendChild(b);
+  });
+  startRing($('#tm'),G.duration,()=>submitAnswer(null));
+}
+function submitAnswer(choice){
+  stopTimers();
+  const pidx=G.turnOrder[G.turnIndex];
+  const rt=Math.min(G.duration*1000, Date.now()-G.qStart);
+  G.answers[pidx]={choice, rt};
+  G.turnIndex++;
+  if(G.turnIndex<G.turnOrder.length) showPass();
+  else scoreQuestion();
+}
+
+/* Correction de la question */
+function scoreQuestion(){
+  const correct=G.correct;
+  G.turnOrder.forEach(pidx=>{
+    const p=G.players[pidx]; const a=G.answers[pidx];
+    if(a && a.choice===correct){
+      p.correct++; p.totalTime+=a.rt;
+      p.points += 1000 + Math.round((1 - a.rt/(G.duration*1000))*500);
+    } else {
+      p.errors++; p.totalTime += G.duration*1000;
+    }
+  });
+  showReveal();
+}
+function showReveal(){
+  stopTimers();
+  const q=G.manche[G.qIndex]; const correct=G.correct;
+  const rows=G.turnOrder.map(pidx=>{
+    const p=G.players[pidx]; const a=G.answers[pidx];
+    const ok=a&&a.choice===correct;
+    return `<div class="chip ${ok?'':'dead'}" style="animation:none"><span class="av" style="background:${avatarColor(p.name)}">${esc(initiale(p.name))}</span><span class="nm">${esc(p.name)}</span><span>${ok?'✅':'❌'}</span></div>`;
+  }).join('');
+  const nbOk=G.turnOrder.filter(pidx=>{const a=G.answers[pidx];return a&&a.choice===correct;}).length;
+  app.innerHTML=`
+    <div class="qhead" style="justify-content:center"><span class="pill">Cercle ${G.circle}/${G.totalCircles}</span><span class="pill">Correction · question ${G.qNum}/${QPC}</span></div>
+    <div class="qtext" style="font-size:clamp(20px,4vw,30px)">${esc(q.q)}</div>
+    <div class="opts" id="opts"></div>
+    <div class="center" style="margin-top:16px">
+      <div class="pill" style="font-size:15px">✅ ${nbOk}/${G.turnOrder.length} ont trouvé</div>
+      <div class="players" style="margin-top:12px">${rows}</div>
+      <div style="height:18px"></div>
+      <button class="btn" id="next" style="max-width:320px;margin:0 auto">${G.qIndex+1<G.manche.length?'Question suivante →':'Résultats de la manche →'}</button>
+    </div>`;
+  const opts=$('#opts');
+  q.o.forEach((o,i)=>{const b=document.createElement('div');b.className='opt'+(i===correct?' correct':'');b.dataset.k=i;b.innerHTML=`<span class="key">${KEYS[i]}</span><span>${esc(o)}</span>`;opts.appendChild(b);});
+  $('#next').onclick=()=>{ G.qIndex++; if(G.qIndex<G.manche.length) startQuestion(); else endCircle(); };
+}
+
+/* ---------- Fin de cercle : élimination ---------- */
+function endCircle(){
+  stopTimers();
+  const alive=aliveIdx();
+  const target=G.schedule[G.circle-1];
+  const toElim=Math.max(0,alive.length-target);
+  const ranked=[...alive].sort((a,b)=>{
+    const pa=G.players[a],pb=G.players[b];
+    return (pb.errors-pa.errors)||(pa.points-pb.points)||(pb.totalTime-pa.totalTime)||(Math.random()-.5);
+  });
+  const elim=ranked.slice(0,toElim);
+  elim.forEach(i=>{ G.players[i].alive=false; G.players[i].eliminatedAt=G.circle; });
+  G.eliminatedThisCircle=elim;
+  const survivants=aliveIdx().length;
+  const last = G.circle>=G.totalCircles || survivants<=1;
+  app.innerHTML=`<div class="flash grow">
+    <div class="kicker" style="color:var(--gold)">Fin du cercle ${G.circle}</div>
+    ${elim.length?`<div class="big red" style="font-size:clamp(34px,9vw,80px)">LE CERCLE SE REFERME</div>
+      <div class="muted" style="margin-top:8px">Éliminé${elim.length>1?'s':''} — trop d'erreurs</div>
+      <div class="elim-list">${elim.map(i=>{const p=G.players[i];return `<div class="chip dead"><span class="av" style="width:26px;height:26px;font-size:13px;background:${avatarColor(p.name)}">${esc(initiale(p.name))}</span><span class="nm">${esc(p.name)}</span><span class="er">${p.errors} err.</span></div>`;}).join('')}</div>`
+      :`<div class="big green">Personne n'est éliminé !</div>`}
+    <div style="height:18px"></div>
+    <div class="pill">${survivants} survivant${survivants>1?'s':''} ${!last?'· cap sur le cercle '+(G.circle+1):''}</div>
+    <div style="height:18px"></div>
+    <button class="btn" id="next" style="max-width:320px;margin:0 auto">${last?'🏆 Voir le vainqueur':'Cercle '+(G.circle+1)+' →'}</button>
+  </div>`;
+  $('#next').onclick=()=>{ if(last) finish(); else { G.circle++; showCircleIntro(); } };
+}
+
+/* ---------- Fin de partie ---------- */
+function finish(){
+  stopTimers();
+  const order=[...G.players].sort((a,b)=> (b.circleReached-a.circleReached)||(b.points-a.points)||(a.errors-b.errors)||(a.totalTime-b.totalTime));
+  const winner=order[0]; const top=order.slice(0,3);
+  const colH=[150,110,90], colC=['linear-gradient(180deg,#ffcf4d,#ff9d2e)','linear-gradient(180deg,#cfd4e8,#9aa0bf)','linear-gradient(180deg,#e59b6b,#b86a3e)'];
+  const ord=[1,0,2];
+  app.innerHTML=`
+   <div class="brand" style="margin:8px 0"><div class="crown">👑</div><div class="kicker">Vainqueur du Dernier Cercle</div><h1 style="font-size:clamp(30px,8vw,60px)">${esc(winner.name)}</h1></div>
+   <div class="card">
+     <div class="podium">${ord.map(k=>{const p=top[k];if(!p)return '';return `<div class="pod"><div class="nm2">${esc(p.name)}</div><div class="col" style="height:${colH[k]}px;background:${colC[k]}">${k+1}</div></div>`;}).join('')}</div>
+     <h3 style="text-align:center;margin:6px 0 2px">Classement complet</h3>
+     ${leaderboardHTML(G.players)}
+     <div class="row" style="margin-top:18px">
+       <button class="btn" id="replay">Rejouer (mêmes joueurs)</button>
+       <button class="btn ghost" id="home">Accueil</button>
+     </div>
+   </div>`;
+  $('#home').onclick=home;
+  $('#replay').onclick=()=>{ startGame(G.players.map(p=>p.name)); };
+}
+
+/* ---------- Go ---------- */
+home();
+</script>
+</body>
+</html>
